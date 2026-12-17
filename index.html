@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plant ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff8f5,#281e1a);--ink:light-dark(#1a1817,#f4ebe6);--mute:light-dark(#5e534e,#b9aaa2);--line:light-dark(#efc8bc,#41322b);--teal:light-dark(#0d7680,#5cbcc5);--on:light-dark(#fff,#0b1d1f);--bad:light-dark(#990f3d,#ff8eab);--hd:light-dark(#0d7680,#0c3f45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Libre Franklin',system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+header{background:var(--hd);color:#fff}
+.top,nav,main{max-width:1240px;margin:0 auto;padding-inline:clamp(16px,3vw,32px)}
+.top{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;padding-top:16px}
+.brand{font-weight:800;font-size:24px;line-height:1.1}
+.top span{opacity:.85;font-size:14px}
+nav{display:flex;gap:2px}
+nav a{color:#fff;text-decoration:none;padding:12px 12px 10px;border-bottom:3px solid transparent;font-weight:600;opacity:.82}
+nav a.on{opacity:1;border-color:#fff}
+nav a:hover{opacity:1}
+main{padding-block:24px 72px}
+h1{font-weight:800;font-size:clamp(28px,4.4vw,46px);line-height:1.05;margin:0 0 8px}
+h2{font-weight:800;font-size:22px;line-height:1.2;margin:36px 0 12px}
+p{margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.bar h1{margin:0;flex:1 1 100%}
+.bar input,.bar select{flex:1 1 170px;max-width:300px}
+.sec{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:36px 0 12px}
+.sec h2{margin:0}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:72px}
+input[readonly]{background:transparent;color:var(--mute)}
+button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--teal);background:var(--teal);color:var(--on);cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button.ghost{background:transparent;color:var(--teal)}
+button.sm{min-height:36px;padding:0 11px;font-size:14px}
+button.bad{color:var(--bad);border-color:var(--bad);background:transparent}
+button.lnk{background:none;border:0;color:var(--teal);padding:0;min-height:0;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-align:start}
+:focus-visible{outline:3px solid var(--bad);outline-offset:2px}
+.tw{background:var(--card);border-radius:8px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:start;font-size:13px;font-weight:600;color:var(--mute);padding:10px 12px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.n{text-align:end;font-variant-numeric:tabular-nums}
+td.a{white-space:nowrap}td.a button{margin:2px 0 2px 6px}
+tr.dim td{color:var(--mute)}
+.b{display:inline-block;font-size:13px;font-weight:600;line-height:1.5;padding:1px 8px;border-radius:99px;border:1px solid var(--mute);color:var(--mute);white-space:nowrap}
+.b.ok{background:var(--teal);border-color:var(--teal);color:var(--on)}
+.b.bad{background:var(--bad);border-color:var(--bad);color:light-dark(#fff,#1c1512)}
+.sub{display:block;font-size:13px;color:var(--mute)}
+.mute{color:var(--mute)}.err{color:var(--bad);font-weight:600}.hot{color:var(--bad);font-weight:700}
+.empty{padding:18px 20px;background:var(--card);border-radius:8px;color:var(--mute)}
+.lede{font-size:17px;color:var(--mute);max-width:70ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;background:var(--line);border:2px solid var(--line);border-radius:8px;overflow:hidden;margin:22px 0 30px}
+.fig{background:var(--card);padding:16px 18px;text-decoration:none;color:var(--ink)}
+.fig b{display:block;font-size:42px;font-weight:800;line-height:1.05}
+.fig.hot b{color:var(--bad)}
+.fig span{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}
+.card{background:var(--card);border-radius:8px;padding:16px 18px}
+.card h2{margin:0 0 6px;font-size:19px}
+.li{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.li:first-of-type{border-top:0}
+.li>div:last-child{text-align:end;flex:none}
+.more{display:inline-block;margin-top:8px;color:var(--teal);font-weight:600}
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.5);display:grid;place-items:start center;padding:24px 12px;overflow-y:auto;z-index:10}
+.ov[hidden]{display:none}
+#dform{background:var(--card);width:min(780px,100%);border-radius:10px;padding:20px clamp(16px,3vw,28px)}
+#dform h2{margin:0 0 14px}
+#db{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+#db>p,#db>fieldset,#db>.full,#db>.tw,#db>h3{grid-column:1/-1;margin:0}
+.fld{display:grid;gap:4px;align-content:start}.fld>span{font-size:14px;font-weight:600}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:12px;margin:0}
+legend{font-weight:700;padding:0 6px}
+.lrow{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:end;margin-bottom:8px}
+.lrow.two{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) 44px}
+.lrow label span{font-size:13px;color:var(--mute)}
+button.x{background:transparent;color:var(--bad);border-color:var(--line);padding:0;width:44px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+#dextra{margin-inline-end:auto;display:flex;gap:8px;flex-wrap:wrap}
+.hide{display:none!important}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw}
+#toast.on{opacity:1}
+.note{background:var(--bad);color:#fff;padding:10px clamp(16px,3vw,32px);text-align:center;font-weight:600}
+.small{font-size:13px;color:var(--mute)}
+.drop{display:grid;gap:12px;background:var(--card);border-radius:8px;padding:18px}
+.log{list-style:none;padding:0;margin:0}.log li{padding:8px 0;border-top:1px solid var(--line)}
+header button{background:transparent;border-color:#fff;color:#fff}
+.top{justify-content:space-between}.me{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#lform,#pform{background:var(--card);width:min(420px,100%);border-radius:10px;padding:24px;display:grid;gap:12px}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(8em + 12px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}td.a button{margin:4px 6px 0 0}.lrow,.lrow.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.lrow label:first-child{grid-column:1/-1}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="top"><div><b class="brand">Plant ERP</b> <span>Sourcing, purchasing, stock and planning in one place</span></div><div class="me"><span id="who"></span><button type="button" class="sm" id="chpw" hidden>Change password</button><button type="button" class="sm" id="signout" hidden>Sign out</button></div></div>
+ <nav class="scroll" id="nav"><a href="#overview">Overview</a><a href="#planning">Planning</a><a href="#purchasing">Purchasing</a><a href="#inventory">Inventory</a><a href="#items">Items</a><a href="#suppliers">Suppliers</a><a href="#data">Import and export</a><a href="#team" id="teamnav" hidden>Team</a></nav>
+</header>
+<div id="note" class="note" hidden></div>
+<main><div id="vhead"></div><div id="vbody"><p class="mute">Loading your plant data…</p></div></main>
+<div id="dlg" class="ov" hidden><form id="dform" novalidate><h2 id="dt"></h2><div id="db"></div><p id="derr" class="err" role="alert"></p><div class="acts"><div id="dextra"></div><button type="button" id="dcancel" class="ghost">Cancel</button><button id="dok">Save</button></div></form></div>
+<div id="login" class="ov" hidden><form id="lform" novalidate><h2 style="margin:0">Sign in to Plant ERP</h2><label class="fld"><span>Work email</span><input id="lemail" type="email" autocomplete="username" required></label><label class="fld"><span>Password</span><input id="lpass" type="password" autocomplete="current-password" required></label><p id="lerr" class="err" role="alert"></p><button id="lbtn">Sign in</button><p class="small">Forgot your password? Ask your ERP admin to reset it.</p></form></div>
+<div id="pw" class="ov" hidden><form id="pform" novalidate><h2 style="margin:0">Choose a new password</h2><label class="fld"><span>New password (at least 10 characters)</span><input id="pnew" type="password" autocomplete="new-password"></label><label class="fld"><span>Repeat it</span><input id="pnew2" type="password" autocomplete="new-password"></label><p id="perr" class="err" role="alert"></p><div class="acts"><button type="button" class="ghost" id="pcancel">Cancel</button><button>Save password</button></div></form></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>window.ERP_CONFIG={url:'https://rcudyfohofsiohkqyopm.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJjdWR5Zm9ob2ZzaW9oa3F5b3BtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNjUwNTEsImV4cCI6MjExMjg0MTA1MX0.7WffxwKOPg5PUGlshl90gJcrvyhvxibXDkL155FeVpw'}</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const isD=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
+const num=v=>{const n=parseFloat(String(v??'').replace(/,/g,''));return isFinite(n)?n:0};
+const r6=n=>Math.round(n*1e6)/1e6;
+const fmt=n=>(+n||0).toLocaleString('en-GB',{maximumFractionDigits:2});
+const fd=s=>isD(s)?pd(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+const sid=s=>{const v=String(s??'').trim().replace(/[^A-Za-z0-9_\-.~:@+]/g,'-').slice(0,120);return(!v||v==='.'||v==='..')?'x'+Date.now():v};
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+
+const O={
+ type:['API','Excipient','Primary packaging','Secondary packaging','Tools and consumables','Finished product'],
+ uom:['kg','g','L','mL','pcs','vial','ampoule','tablet','capsule','bottle','tube','box','roll','pack','set','coil'],
+ make:['Purchased','Made in-house'],
+ sterile:['Sterile','Non-sterile'],
+ storage:['Below 25°C','Below 30°C','2–8°C cold','Below -20°C'],
+ sstat:['Approved','Conditional','Under evaluation','Blocked'],
+ origin:['Local','Imported'],
+ cur:['EGP','USD','EUR','CNY','INR','GBP'],
+ prst:['Draft','Submitted','Approved','Rejected','Ordered'],
+ post:['Draft','Approved','Sent','Partially received','Received','Cancelled'],
+ inco:['Local delivery','EXW','FOB','CFR','CIF','DAP','DDP'],
+ bst:['Quarantine','Released','Rejected','Consumed'],
+ plst:['Planned','Firm','Materials issued','Done','Cancelled']
+};
+const F={
+items:{key:'code',name:'Item',fields:[
+ {k:'code',l:'Item code',req:1,syn:['material code','item no','sku','code','product code']},
+ {k:'name',l:'Name',req:1,syn:['description','item name','material','material name','item description']},
+ {k:'type',l:'Type',t:'sel',o:O.type,syn:['category','item type','material type']},
+ {k:'func',l:'Function',syn:['role']},
+ {k:'make',l:'Source',t:'sel',o:O.make,syn:['make or buy']},
+ {k:'uom',l:'Unit',t:'sel',o:O.uom,syn:['uom','unit of measure','units']},
+ {k:'sterile',l:'Sterile line',t:'sel',o:O.sterile,syn:['sterile']},
+ {k:'storage',l:'Storage',t:'sel',o:O.storage,syn:['storage condition','temperature','storage conditions']},
+ {k:'shelf',l:'Shelf life (months)',t:'num',syn:['shelf life']},
+ {k:'reorder',l:'Safety stock',t:'num',syn:['reorder level','min stock','minimum stock','reorder point']},
+ {k:'lead',l:'Default lead time (days)',t:'num',syn:['lead time']},
+ {k:'batchSize',l:'Batch size (finished units)',t:'num',fg:1,syn:['batch size']},
+ {k:'forecast',l:'Forecast 2027',t:'num',fg:1,syn:['forecast','annual forecast']},
+ {k:'priceMin',l:'Min price (USD)',t:'num',rm:1},
+ {k:'priceAvg',l:'Avg price (USD)',t:'num',rm:1},
+ {k:'priceMax',l:'Max price (USD)',t:'num',rm:1},
+ {k:'bestQuote',l:'Cheapest quote',rm:1},
+ {k:'quotes',l:'Quotes on file',t:'quotes',rm:1},
+ {k:'bom',l:'Recipe per batch',t:'lines',fg:1,sub:[{k:'item',l:'Material',t:'item'},{k:'qty',l:'Qty per batch',t:'num'}]},
+ {k:'notes',l:'Notes',t:'area',syn:['remarks']}]},
+suppliers:{key:'code',name:'Supplier',fields:[
+ {k:'code',l:'Supplier code',req:1,syn:['vendor code','supplier no','code','vendor no']},
+ {k:'name',l:'Name',req:1,syn:['supplier name','vendor','supplier','vendor name']},
+ {k:'origin',l:'Local or imported',t:'sel',o:O.origin,syn:['local/imported','origin','source']},
+ {k:'country',l:'Country'},
+ {k:'status',l:'Qualification',t:'sel',o:O.sstat,syn:['status','approval status','qualification status']},
+ {k:'items',l:'Approved item codes',hint:'Separate codes with commas',syn:['items','materials','approved items','approved materials']},
+ {k:'lead',l:'Lead time (days)',t:'num',syn:['lead time']},
+ {k:'currency',l:'Currency',t:'sel',o:O.cur},
+ {k:'lastAudit',l:'Last audit',t:'date',syn:['audit date']},
+ {k:'nextAudit',l:'Next audit due',t:'date',syn:['requalification','audit due','requalification date']},
+ {k:'contact',l:'Contact',syn:['email','phone','contact person']},
+ {k:'notes',l:'Notes',t:'area',syn:['remarks']}]},
+prs:{key:'no',name:'Purchase request',pre:'PR-',fields:[
+ {k:'no',l:'PR number',auto:1,syn:['pr no','request no']},
+ {k:'item',l:'Item',t:'item',req:1,syn:['item code','material code']},
+ {k:'qty',l:'Quantity',t:'num',req:1,syn:['qty']},
+ {k:'needBy',l:'Needed by',t:'date',req:1,syn:['need date','required date','required by']},
+ {k:'status',l:'Status',t:'sel',o:O.prst},
+ {k:'reason',l:'Reason',syn:['remarks','comment','justification']},
+ {k:'po',l:'PO number',ro:1}]},
+pos:{key:'no',name:'Purchase order',pre:'PO-',fields:[
+ {k:'no',l:'PO number',auto:1,syn:['po no','order no','po']},
+ {k:'supplier',l:'Supplier',t:'sup',req:1,syn:['supplier code','vendor','vendor code']},
+ {k:'orderDate',l:'Order date',t:'date',syn:['po date','date']},
+ {k:'eta',l:'Expected arrival',t:'date',syn:['eta','delivery date','due date','arrival']},
+ {k:'currency',l:'Currency',t:'sel',o:O.cur},
+ {k:'incoterm',l:'Incoterm',t:'sel',o:O.inco,syn:['terms','delivery terms']},
+ {k:'status',l:'Status',t:'sel',o:O.post},
+ {k:'pr',l:'From PR',ro:1},
+ {k:'lines',l:'Order lines',t:'lines',sub:[{k:'item',l:'Item',t:'item'},{k:'qty',l:'Qty',t:'num'},{k:'price',l:'Unit price',t:'num'}]},
+ {k:'notes',l:'Notes',t:'area'}]},
+batches:{key:'lot',name:'Batch',pre:'LOT-',fields:[
+ {k:'lot',l:'Internal lot',auto:1,syn:['lot','lot no','batch no','internal batch','grn','receiving no']},
+ {k:'item',l:'Item',t:'item',req:1,syn:['item code','material code']},
+ {k:'qty',l:'Quantity',t:'num',req:1,syn:['stock','balance','on hand','qty']},
+ {k:'status',l:'Status',t:'sel',o:O.bst,syn:['qc status']},
+ {k:'exp',l:'Expiry date',t:'date',req:1,syn:['expiry','exp','exp date']},
+ {k:'mfg',l:'Manufacture date',t:'date',syn:['mfg','mfg date','production date']},
+ {k:'supBatch',l:'Supplier batch',syn:['supplier lot','manufacturer batch','batch']},
+ {k:'supplier',l:'Supplier',t:'sup',syn:['supplier code']},
+ {k:'po',l:'PO number',syn:['po']},
+ {k:'received',l:'Received on',t:'date',syn:['receipt date','grn date']},
+ {k:'location',l:'Location',syn:['warehouse','bin','store']},
+ {k:'qcRef',l:'QC report no.',syn:['analysis no','qc no','coa']}]},
+plans:{key:'no',name:'Production order',pre:'PP-',fields:[
+ {k:'no',l:'Plan number',auto:1,syn:['plan no']},
+ {k:'product',l:'Product',t:'fg',req:1,syn:['product code','fg code','item code']},
+ {k:'batches',l:'Number of batches',t:'num',req:1,syn:['batches','no of batches']},
+ {k:'date',l:'Planned start',t:'date',req:1,syn:['start date','date','week','planned date']},
+ {k:'status',l:'Status',t:'sel',o:O.plst},
+ {k:'notes',l:'Notes',t:'area'}]}
+};
+const DEF={prs:{status:'Submitted'},pos:{status:'Draft',currency:'EGP',incoterm:'Local delivery'},batches:{status:'Quarantine'},suppliers:{status:'Under evaluation',origin:'Local',currency:'EGP'},plans:{status:'Planned'}};
+
+const S={items:[],suppliers:[],prs:[],pos:[],batches:[],plans:[]};
+const got={};let ready=false;
+let db=null,U=null,me='',dl=null;
+const item=c=>S.items.find(r=>r.code===c);
+const sup=c=>S.suppliers.find(r=>r.code===c);
+const iname=c=>item(c)?.name||c||'';
+const uom=c=>item(c)?.uom||'';
+
+const errText=e=>e?.code==='denied'?e.message:({invalid_argument:'This change was refused. You may have view-only access, or a value is not valid.',quota_exceeded:'The database is full. Delete old records before adding more.',resource_exhausted:'Too many changes at once. Wait a moment and try again.',unavailable:'The database could not be reached. Try again.',revoked:'The connection to the database was lost. Reload the page.'})[e?.code]||e?.message||String(e);
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
+function note(m){const n=$('#note');n.textContent=m;n.hidden=!m}
+const badge=(t,k='')=>`<span class="b ${k}">${esc(t)}</span>`;
+const btn=(l,a,c,id,k='ghost')=>`<button type="button" class="sm ${k}" data-a="${a}" data-c="${c}" data-id="${esc(id)}">${esc(l)}</button>`;
+const open=(c,r,txt)=>`<button type="button" class="lnk" data-a="edit" data-c="${c}" data-id="${esc(r._id)}">${esc(txt)}</button>`;
+
+/* ---------- calculations ---------- */
+const expired=b=>isD(b.exp)&&b.exp<=today();
+function stock(code){let rel=0,qua=0;for(const b of S.batches){if(b.item!==code||expired(b))continue;if(b.status==='Released')rel+=num(b.qty);else if(b.status==='Quarantine')qua+=num(b.qty)}return{rel,qua}}
+const openPOs=()=>S.pos.filter(p=>['Approved','Sent','Partially received'].includes(p.status));
+function onPO(code){let s=0;for(const p of openPOs())for(const l of p.lines||[])if(l.item===code)s+=Math.max(0,num(l.qty)-num(l.recv));return s}
+const onPR=code=>S.prs.filter(r=>r.item===code&&['Submitted','Approved'].includes(r.status)).reduce((a,r)=>a+num(r.qty),0);
+const supItems=s=>String(s.items||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);
+const srcs=code=>S.suppliers.filter(s=>s.status==='Approved'&&supItems(s).includes(code)).sort((a,b)=>num(a.lead)-num(b.lead));
+const lead=code=>{const s=srcs(code)[0];return(s&&num(s.lead))||num(item(code)?.lead)||30};
+const HZ=()=>+(st('planning').h||3);
+function mrp(){
+ const t=today(),need={},lc={},hz=HZ()*30;
+ for(const p of S.plans){if(!['Planned','Firm'].includes(p.status))continue;const fg=item(p.product);if(!fg)continue;
+  for(const l of fg.bom||[]){if(!l.item||item(l.item)?.make==='Made in-house')continue;const lt=lc[l.item]??=lead(l.item);if(isD(p.date)&&p.date>addD(t,lt+hz))continue;const n=need[l.item]??={gross:0,first:p.date||t,fo:new Set()};n.gross+=num(l.qty)*num(p.batches);if(isD(p.date)&&p.date<n.first)n.first=p.date;n.fo.add(fg.name||fg.code)}}
+ for(const it of S.items)if(num(it.reorder)>0&&it.type!=='Finished product'&&it.make!=='Made in-house')need[it.code]??={gross:0,first:t,fo:new Set()};
+ return Object.entries(need).map(([code,n])=>{const s=stock(code),po=onPO(code),pr=onPR(code),safe=num(item(code)?.reorder),short=r6(n.gross+safe-s.rel-s.qua-po-pr),lt=lead(code);
+  return{code,gross:r6(n.gross),first:n.first,fo:[...n.fo].join(', ')||'Safety stock',rel:s.rel,qua:s.qua,po,pr,safe,short,lt,orderBy:addD(n.first<t?t:n.first,-lt)}})
+ .sort((a,b)=>(b.short>0)-(a.short>0)||(a.orderBy<b.orderBy?-1:a.orderBy>b.orderBy?1:0));
+}
+function nextNo(c){const sc=F[c],p=sc.pre;let m=0;for(const r of S[c]){const v=String(r[sc.key]||'');if(v.startsWith(p)){const n=parseInt(v.slice(p.length),10);if(n>m)m=n}}return p+String(m+1).padStart(4,'0')}
+
+/* ---------- writes ---------- */
+async function retry(f){for(let i=0;;i++){try{return await f()}catch(e){if(i<8&&(e?.code==='unavailable'||e?.code==='resource_exhausted')){await new Promise(r=>setTimeout(r,Math.min(12e3,1500*2**Math.min(i,3))+Math.random()*800));continue}throw e}}}
+async function put(c,id,data,act){
+ const old=S[c].find(r=>r._id===id);const body={};
+ for(const[k,v]of Object.entries(data))if(k!=='_id'&&k!=='log'&&v!==undefined)body[k]=v;
+ body.log=((old&&old.log)||[]).slice(-39).concat([{at:new Date().toISOString(),by:me,act}]);
+ await retry(()=>db.collection(c).doc(id).set(body));
+ const i=S[c].findIndex(r=>r._id===id),row={...body,_id:id};if(i<0)S[c].push(row);else S[c][i]=row;
+}
+const setStatus=(c,r,s)=>put(c,r._id,{...r,status:s},'Status set to '+s).then(()=>toast((r[F[c].key]||'')+': '+s)).catch(e=>toast(errText(e)));
+
+/* ---------- dialog ---------- */
+let dlgOk=null,dctx=null;
+function dlg(title,html,ok,okLabel='Save',extra=''){
+ $('#dt').textContent=title;$('#db').innerHTML=html;$('#derr').textContent='';$('#dok').textContent=okLabel;$('#dok').hidden=!ok;$('#dextra').innerHTML=extra;dlgOk=ok;$('#dlg').hidden=false;
+ setTimeout(()=>$('#db').querySelector('input:not([readonly]):not([type=hidden]),select,textarea')?.focus(),30);
+}
+function closeDlg(){$('#dlg').hidden=true;dlgOk=null;dctx=null}
+$('#dform').addEventListener('submit',async e=>{e.preventDefault();if(!dlgOk)return;const b=$('#dok');b.disabled=true;try{const m=await dlgOk();if(m)$('#derr').textContent=m;else closeDlg()}catch(err){$('#derr').textContent=errText(err)}finally{b.disabled=false}});
+$('#dcancel').onclick=closeDlg;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').hidden)closeDlg()});
+const confirmDo=(title,msg,label,fn)=>dlg(title,`<p>${esc(msg)}</p>`,async()=>{await fn()},label);
+
+const opt=(list,val,blank='Choose…')=>{const l=[...list];if(val&&!l.includes(val))l.push(val);return`<option value="">${esc(blank)}</option>`+l.map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join('')};
+const itemOpt=(val,fg)=>{const l=S.items.filter(i=>fg?i.type==='Finished product':i.type!=='Finished product').sort((a,b)=>a.code<b.code?-1:1);let h=`<option value="">Choose…</option>`+l.map(i=>`<option value="${esc(i.code)}" ${i.code===val?'selected':''}>${esc(i.code+' · '+(i.name||''))}</option>`).join('');if(val&&!l.some(i=>i.code===val))h+=`<option selected value="${esc(val)}">${esc(val)} (not in item list)</option>`;return h};
+const supOpt=val=>{let h=`<option value="">Choose…</option>`+S.suppliers.map(s=>`<option value="${esc(s.code)}" ${s.code===val?'selected':''}>${esc(s.code+' · '+(s.name||'')+(s.status&&s.status!=='Approved'?' ('+s.status+')':''))}</option>`).join('');if(val&&!sup(val))h+=`<option selected value="${esc(val)}">${esc(val)}</option>`;return h};
+function ctl(f,val,id,attr=''){
+ switch(f.t){
+  case'sel':return`<select ${id} ${attr}>${opt(f.o,val)}</select>`;
+  case'item':return`<select ${id} ${attr}>${itemOpt(val)}</select>`;
+  case'fg':return`<select ${id} ${attr}>${itemOpt(val,1)}</select>`;
+  case'sup':return`<select ${id} ${attr}>${supOpt(val)}</select>`;
+  case'num':return`<input ${id} ${attr} type="number" step="any" inputmode="decimal" value="${esc(val)}">`;
+  case'date':return`<input ${id} ${attr} type="date" value="${esc(val)}">`;
+  case'area':return`<textarea ${id} ${attr}>${esc(val)}</textarea>`;
+  default:return`<input ${id} ${attr} type="text" value="${esc(val)}">`;
+ }
+}
+const lineRow=(f,l={})=>`<div class="lrow ${f.sub.length===2?'two':''}">${f.sub.map(s=>`<label><span>${esc(s.l)}</span>${ctl(s,l[s.k]??'','',`data-s="${s.k}" ${s.t==='num'?'data-n="1"':''}`)}</label>`).join('')}<input type="hidden" data-s="recv" data-n="1" value="${esc(l.recv??'')}"><button type="button" class="x" data-rm aria-label="Remove line">✕</button></div>`;
+function fieldHtml(c,f,v,isNew){
+ const val=v[f.k]??'',cls=f.fg?'fgonly':f.rm?'rmonly':'';
+ if(f.t==='quotes')return quotesHtml(val||[],cls);
+ if(f.t==='lines')return`<fieldset class="${cls}" data-k="${f.k}"><legend>${esc(f.l)}</legend><div class="lrows">${(val||[]).map(l=>lineRow(f,l)).join('')}</div><button type="button" class="ghost sm" data-add="${f.k}">Add line</button></fieldset>`;
+ const ro=f.ro||(!isNew&&f.k===F[c].key);
+ return`<label class="fld ${cls} ${f.t==='area'?'full':''}"><span>${esc(f.l)}${f.req?' *':''}</span>${ro?`<input id="f_${f.k}" type="text" readonly value="${esc(val)}">`:ctl(f,val,`id="f_${f.k}"`)}${f.hint?`<small class="small">${esc(f.hint)}</small>`:''}</label>`;
+}
+function collect(c){
+ const out={};
+ for(const f of F[c].fields){
+  if(f.t==='lines'){const fs=$(`#db fieldset[data-k="${f.k}"]`);if(!fs)continue;out[f.k]=[...fs.querySelectorAll('.lrow')].map(row=>{const o={};row.querySelectorAll('[data-s]').forEach(el=>{if(el.dataset.n){if(el.value!=='')o[el.dataset.s]=num(el.value)}else o[el.dataset.s]=el.value.trim()});return o}).filter(o=>o.item);continue}
+  if(f.t==='quotes')continue;
+  const el=$('#f_'+f.k);if(!el)continue;out[f.k]=f.t==='num'?(el.value===''?'':num(el.value)):el.value.trim();
+ }
+ return out;
+}
+function toggleFg(){const t=$('#f_type');if(!t)return;for(const el of $$('#db .fgonly'))el.classList.toggle('hide',t.value!=='Finished product');for(const el of $$('#db .rmonly'))el.classList.toggle('hide',t.value==='Finished product')}
+function quotesHtml(qs,cls){const l=[...qs].sort((a,b)=>(b.counted?1:0)-(a.counted?1:0)||num(a.price)-num(b.price));return`<fieldset class="${cls}"><legend>Quotes on file (${l.length})</legend>${l.length?`<div class="tw"><table><thead><tr><th>Supplier</th><th class="n">USD per unit</th><th>Date</th><th>Terms</th></tr></thead><tbody>${l.map(q=>`<tr class="${q.counted?'':'dim'}"><td>${esc(sup(q.sup)?.name||q.name||q.sup)}<span class="sub">${esc(q.origin||'')}${q.counted?'':' · not counted'}${q.moq?' · MOQ '+esc(q.moq):''}</span></td><td class="n">${fmt(q.price)}</td><td>${esc(q.date||'')}</td><td>${esc(q.inco||'')}<span class="sub">${esc(q.freight||'')}</span></td></tr>`).join('')}</tbody></table></div>`:'<p class="mute">No quotes yet.</p>'}</fieldset>`}
+const bestQ=code=>(item(code)?.quotes||[]).filter(q=>q.counted).sort((a,b)=>num(a.price)-num(b.price))[0];
+function openEdit(c,id,preset={},after){
+ const sc=F[c],r=id?S[c].find(x=>x._id===id):null;
+ const v=r?{...r}:{...(DEF[c]||{}),...preset};
+ if(!r&&sc.auto!==0&&sc.pre&&!v[sc.key])v[sc.key]=nextNo(c);
+ dctx={c,f:sc};
+ const extra=r?btn('History','hist',c,r._id)+(ROLE==='admin'?btn('Delete','del',c,r._id,'bad'):''):'';
+ dlg((r?'Edit ':'New ')+sc.name.toLowerCase()+(r?' '+r[sc.key]:''),sc.fields.map(f=>fieldHtml(c,f,v,!r)).join(''),async()=>{
+  const d=collect(c);
+  for(const f of sc.fields)if(f.req&&(d[f.k]===''||d[f.k]==null))return f.l+' is required.';
+  if(c==='pos'){if(!(d.lines||[]).length)return'Add at least one order line.';if(sup(d.supplier)?.status==='Blocked')return'This supplier is blocked. Choose another supplier.'}
+  if(c==='batches'&&!isD(d.exp))return'Enter an expiry date.';
+  const key=d[sc.key],nid=r?r._id:sid(key);
+  if(!r&&S[c].some(x=>x._id===nid))return sc.name+' '+key+' already exists.';
+  await put(c,nid,{...(r||{}),...d},r?'Edited':'Created');
+  if(after)await after(d);
+  toast(sc.name+' '+key+' saved');
+ },'Save',extra);
+ toggleFg();
+}
+async function showHist(c,id){
+ const r=S[c].find(x=>x._id===id);if(!r)return;const log=[...(r.log||[])].reverse();
+ const ids=[...new Set(log.map(l=>l.by).filter(Boolean))];let ps={};try{if(U&&ids.length)ps=await U.profiles(ids)||{}}catch{}
+ dlg('History of '+r[F[c].key],`<div class="full"><p class="small">Every change is recorded with who made it and when.</p><ul class="log">${log.map(l=>`<li><b>${esc(l.act||'Change')}</b><span class="sub">${esc(new Date(l.at).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}))} · ${esc((l.by&&ps[l.by]?.name)||(l.by?'Someone':'Import or setup'))}</span></li>`).join('')||'<li>No history yet.</li>'}</ul></div>`,null);
+}
+
+/* ---------- workflows ---------- */
+function prToPO(r){
+ if(r.status!=='Approved')return toast('Approve the request before making a PO.');
+ const bq=bestQ(r.item),s=srcs(r.item)[0]||(bq&&sup(bq.sup)),t=today();
+ const pq=bq&&s&&bq.sup===s.code?bq.price:'';
+ openEdit('pos',null,{supplier:s?.code||'',currency:pq?'USD':s?.currency||'EGP',orderDate:t,eta:addD(t,(s&&num(s.lead))||lead(r.item)),status:'Draft',incoterm:s?.origin==='Imported'?'CIF':'Local delivery',pr:r.no,lines:[{item:r.item,qty:r.qty,price:pq}]},
+  async po=>{await put('prs',r._id,{...r,status:'Ordered',po:po.no},'Converted to '+po.no)});
+}
+function poApprove(p){
+ const s=sup(p.supplier);
+ if(!s)return toast('Supplier '+p.supplier+' is not in the supplier list.');
+ if(s.status==='Blocked')return toast(s.name+' is blocked. This order cannot be approved.');
+ const off=(p.lines||[]).filter(l=>!supItems(s).includes(l.item)).map(l=>iname(l.item));
+ const warn=[];if(s.status!=='Approved')warn.push(s.name+' is '+s.status.toLowerCase()+', not approved.');if(off.length)warn.push('Not on this supplier\'s approved list: '+off.join(', ')+'.');
+ if(!warn.length)return setStatus('pos',p,'Approved');
+ dlg('Approve '+p.no+'?',`<p class="err">${warn.map(esc).join('<br>')}</p><p>Approve only if QA has agreed to this purchase.</p>`,async()=>{await put('pos',p._id,{...p,status:'Approved'},'Approved with warning: '+warn.join(' '))},'Approve anyway');
+}
+function receive(p){
+ const s=sup(p.supplier);
+ if(s?.status==='Blocked')return toast('Supplier is blocked. Receipt is not allowed.');
+ const ls=(p.lines||[]).map((l,i)=>({...l,i,out:r6(num(l.qty)-num(l.recv))})).filter(l=>l.out>0);
+ if(!ls.length)return toast('Nothing left to receive on '+p.no);
+ dlg('Receive '+p.no,`<p class="mute">Goods go into quarantine until QC releases them.</p>`+ls.map(l=>`<fieldset class="rc" data-i="${l.i}"><legend>${esc(iname(l.item))}, ${fmt(l.out)} ${esc(uom(l.item))} open</legend><div class="g2"><label class="fld"><span>Quantity received</span><input type="number" step="any" name="q" value="${l.out}"></label><label class="fld"><span>Supplier batch</span><input name="sb"></label><label class="fld"><span>Manufacture date</span><input type="date" name="mfg"></label><label class="fld"><span>Expiry date *</span><input type="date" name="exp"></label><label class="fld"><span>Location</span><input name="loc" value="Quarantine store"></label></div></fieldset>`).join(''),async()=>{
+  const t=today(),rows=$$('#db .rc').map(fs=>{const g=n=>fs.querySelector(`[name=${n}]`).value.trim();return{i:+fs.dataset.i,q:num(g('q')),sb:g('sb'),mfg:g('mfg'),exp:g('exp'),loc:g('loc')}}).filter(r=>r.q>0);
+  if(!rows.length)return'Enter a quantity for at least one line.';
+  for(const r of rows){if(!isD(r.exp))return'Every received line needs an expiry date.';if(r.exp<=t)return'An expiry date is today or in the past. Check it before receiving.'}
+  const lines=(p.lines||[]).map(l=>({...l}));
+  for(const r of rows){const l=lines[r.i],lot=nextNo('batches');await put('batches',lot,{lot,item:l.item,qty:r.q,status:'Quarantine',exp:r.exp,mfg:r.mfg,supBatch:r.sb,supplier:p.supplier,po:p.no,received:t,location:r.loc},'Received against '+p.no);l.recv=r6(num(l.recv)+r.q)}
+  const full=lines.every(l=>num(l.recv)>=num(l.qty));
+  await put('pos',p._id,{...p,lines,status:full?'Received':'Partially received'},'Goods received');
+  toast('Received into quarantine');
+ },'Receive');
+}
+function qc(b){
+ const ex=expired(b);
+ dlg('QC decision for '+b.lot,`<p>${esc(iname(b.item))}, ${fmt(b.qty)} ${esc(uom(b.item))}. Supplier batch ${esc(b.supBatch||'not recorded')}. Expires ${esc(fd(b.exp))}.</p>${ex?'<p class="err">This batch has expired and can only be rejected.</p>':''}<label class="fld"><span>Decision</span><select id="qdec">${ex?'':'<option>Released</option>'}<option>Rejected</option></select></label><label class="fld"><span>QC report no. *</span><input id="qref" value="${esc(b.qcRef||'')}"></label><label class="fld"><span>Move to location</span><input id="qloc" value="${ex?'Rejected store':'Released store'}"></label>`,async()=>{
+  const ref=$('#qref').value.trim();if(!ref)return'Enter the QC report number.';const d=$('#qdec').value;
+  await put('batches',b._id,{...b,status:d,qcRef:ref,qcDate:today(),location:$('#qloc').value.trim()||b.location},'QC '+d.toLowerCase()+', report '+ref);toast(b.lot+' '+d.toLowerCase());
+ },'Record decision');
+ $('#qdec').onchange=e=>{$('#qloc').value=e.target.value==='Released'?'Released store':'Rejected store'};
+}
+function picks(p){
+ const fg=item(p.product),out=[],short=[],used={};
+ for(const l of fg?.bom||[]){let need=r6(num(l.qty)*num(p.batches));
+  const bs=S.batches.filter(b=>b.item===l.item&&b.status==='Released'&&!expired(b)&&num(b.qty)-(used[b._id]||0)>0).sort((a,b)=>(a.exp||'9')<(b.exp||'9')?-1:1);
+  for(const b of bs){if(need<=0)break;const q=r6(Math.min(num(b.qty)-(used[b._id]||0),need));used[b._id]=r6((used[b._id]||0)+q);need=r6(need-q);out.push({b,q})}
+  if(need>0)short.push({item:l.item,q:need})}
+ return{fg,out,short,used};
+}
+function issue(p){
+ const{fg,out,short,used}=picks(p);
+ if(!fg?.bom?.length)return toast('Add a recipe to '+iname(p.product)+' first.');
+ const tbl=`<div class="tw"><table><thead><tr><th>Material</th><th>Lot</th><th>Expiry</th><th class="n">Issue</th></tr></thead><tbody>${out.map(o=>`<tr><td>${esc(iname(o.b.item))}</td><td>${esc(o.b.lot)}</td><td>${esc(fd(o.b.exp))}</td><td class="n">${fmt(o.q)} ${esc(uom(o.b.item))}</td></tr>`).join('')}</tbody></table></div>`;
+ dlg('Issue materials for '+p.no,`<p>${esc(iname(p.product))}, ${plural(num(p.batches),'batch').replace('batchs','batches')}. Released lots are picked first-expiry-first-out.</p>${short.length?`<p class="err">Not enough released stock: ${short.map(s=>esc(iname(s.item))+' short by '+fmt(s.q)+' '+esc(uom(s.item))).join('; ')}.</p>`:''}${tbl}`,short.length?null:async()=>{
+  for(const id of Object.keys(used)){const b=S.batches.find(x=>x._id===id);const q=r6(num(b.qty)-used[id]);await put('batches',id,{...b,qty:q,status:q<=0?'Consumed':b.status},'Issued '+fmt(used[id])+' to '+p.no)}
+  await put('plans',p._id,{...p,status:'Materials issued',issued:out.map(o=>({lot:o.b.lot,item:o.b.item,qty:o.q}))},'Materials issued');toast('Materials issued for '+p.no);
+ },'Issue materials');
+}
+function raisePR(code){
+ const r=mrp().find(x=>x.code===code);if(!r)return;const t=today();
+ openEdit('prs',null,{item:code,qty:Math.ceil(Math.max(r.short,0)),needBy:r.first>t?r.first:t,status:'Submitted',reason:'Planning shortage: '+r.fo});
+}
+
+/* ---------- views ---------- */
+const ST={};const st=v=>ST[v]??={q:'',f:''};
+const match=(r,keys,q)=>!q||keys.some(k=>String(r[k]??'').toLowerCase().includes(q));
+function table(cols,rows,cls=''){
+ if(!rows.length)return'<p class="empty">Nothing to show.</p>';
+ return`<div class="tw"><table class="stack"><thead><tr>${cols.map(c=>`<th class="${c[2]||''}">${esc(c[0])}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="${cls&&cls(r)||''}">${cols.map(c=>`<td class="${c[2]||''}">${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+const bar=(title,v,ph,sel,newBtn)=>`<div class="bar"><h1>${esc(title)}</h1><input type="search" id="q" aria-label="Search" placeholder="${esc(ph)}" value="${esc(st(v).q)}">${sel?`<select id="flt" aria-label="Filter">${sel.map(o=>`<option ${o===st(v).f?'selected':''}>${esc(o)}</option>`).join('')}</select>`:''}${newBtn||''}</div>`;
+const expCell=b=>{if(!isD(b.exp))return'';const d=diff(today(),b.exp),on=['Released','Quarantine'].includes(b.status);return esc(fd(b.exp))+(on?(d<=0?' '+badge('Expired','bad'):d<=90?`<span class="sub hot">${d} days left</span>`:''):'')};
+const bStat=b=>on(b)&&expired(b)?badge('Expired','bad'):badge(b.status||'',b.status==='Released'?'ok':b.status==='Rejected'?'bad':'');
+const on=b=>['Released','Quarantine'].includes(b.status);
+const sStat=s=>badge(s.status||'Unknown',s.status==='Approved'?'ok':s.status==='Blocked'?'bad':'');
+let qm=null,qmk=null;const qmap=()=>{if(qmk!==S.items){qmk=S.items;qm={};for(const i of S.items)for(const q of i.quotes||[])qm[q.sup]=(qm[q.sup]||0)+1}return qm};
+const emptyAll=()=>Object.values(S).every(a=>!a.length);
+
+const V={
+overview:{body(){
+ const t=today(),m=mrp().filter(r=>r.short>0),urgent=m.filter(r=>r.orderBy<=t);
+ const qua=S.batches.filter(b=>b.status==='Quarantine'&&!expired(b));
+ const exs=S.batches.filter(b=>on(b)&&isD(b.exp)&&diff(t,b.exp)<=90).sort((a,b)=>a.exp<b.exp?-1:1);
+ const late=openPOs().filter(p=>isD(p.eta)&&p.eta<t);
+ const prq=S.prs.filter(r=>r.status==='Submitted');
+ const aud=S.suppliers.filter(s=>s.status!=='Blocked'&&isD(s.nextAudit)&&diff(t,s.nextAudit)<=30);
+ if(emptyAll())return`<h1>Your plant data starts here</h1><p class="lede">The database is empty. Import your Excel sheets, or add items and suppliers one by one.</p><p><a class="more" href="#data">Import your Excel sheets</a></p>`;
+ const head=m.length?`${plural(m.length,'material')} will run short for the plan${urgent.length?`, and ${urgent.length} should be ordered now`:''}`:'Every planned batch has its materials covered';
+ const figs=[['Materials short',m.length,'#planning',m.length],['Waiting for QC',qua.length,'#inventory',0],['Expire within 90 days',exs.length,'#inventory',exs.length],['Late purchase orders',late.length,'#purchasing',late.length],['Requests to approve',prq.length,'#purchasing',0],['Supplier audits due',aud.length,'#suppliers',aud.length]];
+ const list=(title,href,rows,fn,emptyMsg)=>`<section class="card"><h2>${esc(title)}</h2>${rows.length?rows.slice(0,6).map(fn).join(''):`<p class="mute">${esc(emptyMsg)}</p>`}${rows.length>6?`<a class="more" href="${href}">All ${rows.length}</a>`:''}</section>`;
+ const plans=S.plans.filter(p=>['Planned','Firm'].includes(p.status)).sort((a,b)=>a.date<b.date?-1:1);
+ const shortSet=new Set(m.map(r=>r.code));
+ const sample=S.items.some(i=>i.sample);
+ return`<h1>${esc(head)}</h1><p class="lede">Today, ${esc(fd(t))}. Shortages count released and quarantine stock, open purchase orders and open requests against the production plan plus safety stock.</p>
+ <div class="figs">${figs.map(f=>`<a class="fig ${f[3]?'hot':''}" href="${f[2]}"><b>${f[1]}</b><span>${esc(f[0])}</span></a>`).join('')}</div>
+ <div class="grid">
+ ${list('Order these first','#planning',m,r=>`<div class="li"><div><b>${esc(iname(r.code))}</b><span class="sub">Short ${fmt(r.short)} ${esc(uom(r.code))} · for ${esc(r.fo)}</span></div><div>${r.orderBy<=t?badge('Order now','bad'):`<span class="small">Order by ${esc(fd(r.orderBy))}</span>`}<br>${btn('Raise request','raise','mrp',r.code)}</div></div>`,'Nothing is short.')}
+ ${list('Next production','#planning',plans,p=>{const fg=item(p.product);const sh=(fg?.bom||[]).filter(l=>shortSet.has(l.item)).length;return`<div class="li"><div><b>${esc(iname(p.product))}</b><span class="sub">${esc(fd(p.date))} · ${fmt(p.batches)} batch${num(p.batches)===1?'':'es'} · ${esc(p.status)}</span></div><div>${sh?badge(plural(sh,'material')+' short','bad'):badge('Covered','ok')}</div></div>`},'No production planned.')}
+ ${list('Expiring within 90 days','#inventory',exs,b=>`<div class="li"><div><b>${esc(iname(b.item))}</b><span class="sub">${esc(b.lot)} · ${fmt(b.qty)} ${esc(uom(b.item))} · ${esc(b.status)}</span></div><div>${expired(b)?badge('Expired','bad'):`<span class="hot">${diff(t,b.exp)} days</span>`}</div></div>`,'No batches expire soon.')}
+ ${list('Late purchase orders','#purchasing',late,p=>`<div class="li"><div><b>${esc(p.no)} · ${esc(sup(p.supplier)?.name||p.supplier)}</b><span class="sub">${esc((p.lines||[]).map(l=>iname(l.item)).join(', '))}</span></div><div><span class="hot">${diff(p.eta,t)} days late</span></div></div>`,'All orders are on time.')}
+ ${list('Waiting for QC release','#inventory',qua,b=>`<div class="li"><div><b>${esc(iname(b.item))}</b><span class="sub">${esc(b.lot)} · received ${esc(fd(b.received))}</span></div><div>${btn('QC decision','qc','batches',b._id)}</div></div>`,'Nothing in quarantine.')}
+ ${list('Supplier audits due in 30 days','#suppliers',aud,s=>`<div class="li"><div><b>${esc(s.name)}</b><span class="sub">${esc(s.country||'')} · ${esc(s.status)}</span></div><div>${diff(t,s.nextAudit)<0?badge('Overdue','bad'):`<span class="small">${esc(fd(s.nextAudit))}</span>`}</div></div>`,'No audits due.')}
+ </div>${sample?'<p class="small" style="margin-top:20px">These records are sample data. Remove them from Import and export once your own sheets are in.</p>':''}`;
+}},
+planning:{head:()=>`<div class="bar"><h1>Production plan</h1><label class="small" for="hz">Look ahead</label><select id="hz">${[1,3,6,12].map(n=>`<option value="${n}" ${n===HZ()?'selected':''}>${n} month${n>1?'s':''} plus lead time</option>`).join('')}</select><select id="flt" aria-label="Show">${['Upcoming','All dates'].map(o=>`<option ${o===st('planning').f?'selected':''}>${o}</option>`).join('')}</select><button data-a="new" data-c="plans">Plan production</button></div>`,body(){
+ const t=today(),m=mrp(),shortSet=new Set(m.filter(r=>r.short>0).map(r=>r.code)),lim=addD(t,HZ()*30),allD=st('planning').f==='All dates';
+ const plans=[...S.plans].filter(p=>allD||(['Planned','Firm','Materials issued'].includes(p.status)&&(!isD(p.date)||p.date<=lim))).sort((a,b)=>(['Done','Cancelled'].includes(a.status))-(['Done','Cancelled'].includes(b.status))||(a.date<b.date?-1:1));
+ const pt=table([
+  ['Plan',p=>open('plans',p,p.no)],
+  ['Product',p=>`${esc(iname(p.product))}<span class="sub">${esc(p.product)}</span>`],
+  ['Batches',p=>fmt(p.batches),'n'],
+  ['Start',p=>esc(fd(p.date))],
+  ['Status',p=>badge(p.status,p.status==='Firm'||p.status==='Materials issued'?'ok':'')],
+  ['Materials',p=>{if(!['Planned','Firm'].includes(p.status))return'';const fg=item(p.product);if(!fg?.bom?.length)return'<span class="hot">No recipe</span>';const s=fg.bom.filter(l=>shortSet.has(l.item)).map(l=>iname(l.item));return s.length?`<span class="hot">Short: ${esc(s.join(', '))}</span>`:'Covered'}],
+  ['',p=>(p.status==='Planned'?btn('Firm up','firm','plans',p._id):'')+(['Planned','Firm'].includes(p.status)?btn('Issue materials','issue','plans',p._id):'')+(p.status==='Materials issued'?btn('Mark done','done','plans',p._id):''),'a']
+ ],plans,p=>['Done','Cancelled'].includes(p.status)?'dim':'');
+ const mt=table([
+  ['Material',r=>`${esc(iname(r.code))}<span class="sub">${esc(r.code)} · for ${esc(r.fo)}</span>`],
+  ['Needed',r=>fmt(r.gross),'n'],['Safety',r=>fmt(r.safe),'n'],['Released',r=>fmt(r.rel),'n'],['Quarantine',r=>fmt(r.qua),'n'],['On order',r=>fmt(r.po),'n'],['Requested',r=>fmt(r.pr),'n'],
+  ['Short',r=>r.short>0?`<span class="hot">${fmt(r.short)}</span>`:'0','n'],
+  ['Order by',r=>r.short>0?(r.orderBy<=t?badge('Now','bad'):esc(fd(r.orderBy)))+`<span class="sub">${r.lt} days lead</span>`:''],
+  ['',r=>r.short>0?btn('Raise request','raise','mrp',r.code):'','a']
+ ],m,r=>r.short>0?'':'dim');
+ return(allD?'':`<p class="small">Showing production up to ${esc(fd(lim))}. Choose All dates to see the whole year.</p>`)+pt+`<div class="sec"><h2>Material requirements</h2></div><p class="lede">Each material counts planned and firm batches due within its own lead time plus ${HZ()} month${HZ()>1?'s':''}, compared with usable stock, open orders and open requests. Materials made in-house, such as water for injection, are left out.</p>`+mt;
+}},
+purchasing:{head:()=>bar('Purchasing','purchasing','Search number, item or supplier',['Open','All']),body(){
+ const q=st('purchasing').q.toLowerCase(),all=st('purchasing').f==='All',t=today();
+ const prs=S.prs.filter(r=>(all||['Draft','Submitted','Approved'].includes(r.status))&&(match(r,['no','item','reason'],q)||iname(r.item).toLowerCase().includes(q))).sort((a,b)=>a.needBy<b.needBy?-1:1);
+ const pos=S.pos.filter(p=>(all||!['Received','Cancelled'].includes(p.status))&&(match(p,['no','supplier'],q)||(sup(p.supplier)?.name||'').toLowerCase().includes(q)||(p.lines||[]).some(l=>iname(l.item).toLowerCase().includes(q)))).sort((a,b)=>a.no<b.no?1:-1);
+ const prt=table([
+  ['Request',r=>open('prs',r,r.no)],
+  ['Item',r=>`${esc(iname(r.item))}<span class="sub">${esc(r.reason||'')}</span>`],
+  ['Quantity',r=>fmt(r.qty)+' '+esc(uom(r.item)),'n'],
+  ['Needed by',r=>esc(fd(r.needBy))+(isD(r.needBy)&&r.needBy<t&&r.status!=='Ordered'?' '+badge('Overdue','bad'):'')],
+  ['Status',r=>badge(r.status,r.status==='Approved'||r.status==='Ordered'?'ok':r.status==='Rejected'?'bad':'')+(r.po?`<span class="sub">${esc(r.po)}</span>`:'')],
+  ['',r=>(r.status==='Draft'?btn('Submit','prSubmit','prs',r._id):'')+(r.status==='Submitted'?btn('Approve','prApprove','prs',r._id,'')+btn('Reject','prReject','prs',r._id,'bad'):'')+(r.status==='Approved'?btn('Make PO','toPO','prs',r._id,''):''),'a']
+ ],prs);
+ const pot=table([
+  ['Order',p=>open('pos',p,p.no)],
+  ['Supplier',p=>{const s=sup(p.supplier);return esc(s?.name||p.supplier)+(s&&s.status!=='Approved'?' '+sStat(s):'')+`<span class="sub">${esc(s?.origin||'')}${p.incoterm?' · '+esc(p.incoterm):''}</span>`}],
+  ['Items',p=>(p.lines||[]).map(l=>`${esc(iname(l.item))} <span class="small">${fmt(l.qty)} ${esc(uom(l.item))}${num(l.recv)?', '+fmt(l.recv)+' received':''}</span>`).join('<br>')],
+  ['Value',p=>{const v=(p.lines||[]).reduce((a,l)=>a+num(l.qty)*num(l.price),0);return v?fmt(v)+' '+esc(p.currency||''):''},'n'],
+  ['Arrival',p=>esc(fd(p.eta))+(isD(p.eta)&&p.eta<t&&openPOs().includes(p)?`<span class="sub hot">${diff(p.eta,t)} days late</span>`:'')],
+  ['Status',p=>badge(p.status,['Approved','Sent','Received'].includes(p.status)?'ok':p.status==='Cancelled'?'bad':'')],
+  ['',p=>(p.status==='Draft'?btn('Approve','poApprove','pos',p._id,''):'')+(p.status==='Approved'?btn('Mark sent','poSent','pos',p._id):'')+(['Approved','Sent','Partially received'].includes(p.status)?btn('Receive','receive','pos',p._id,''):'')+(['Draft','Approved'].includes(p.status)?btn('Cancel','poCancel','pos',p._id,'bad'):''),'a']
+ ],pos);
+ return`<div class="sec"><h2>Purchase requests</h2><button class="ghost" data-a="new" data-c="prs">New request</button></div>${prt}<div class="sec"><h2>Purchase orders</h2><button class="ghost" data-a="new" data-c="pos">New order</button></div>${pot}`;
+}},
+inventory:{head:()=>bar('Inventory by batch','inventory','Search lot, item or supplier batch',['Usable and quarantine','Quarantine','Released','Expired','Rejected','Consumed','All'],'<button data-a="new" data-c="batches">Add batch</button>'),body(){
+ const{q,f}=st('inventory'),ql=q.toLowerCase();
+ const rows=S.batches.filter(b=>{const fl=f||'Usable and quarantine';if(fl==='Usable and quarantine'&&!on(b))return false;if(fl==='Expired'&&!(on(b)&&expired(b)))return false;if(['Quarantine','Released','Rejected','Consumed'].includes(fl)&&b.status!==fl)return false;return match(b,['lot','item','supBatch','po','location'],ql)||iname(b.item).toLowerCase().includes(ql)}).sort((a,b)=>(a.exp||'9')<(b.exp||'9')?-1:1);
+ return table([
+  ['Lot',b=>open('batches',b,b.lot)],
+  ['Item',b=>`${esc(iname(b.item))}<span class="sub">${esc(b.item)}</span>`],
+  ['Quantity',b=>fmt(b.qty)+' '+esc(uom(b.item)),'n'],
+  ['Status',b=>bStat(b)+(b.qcRef?`<span class="sub">QC ${esc(b.qcRef)}</span>`:'')],
+  ['Expiry',expCell],
+  ['Supplier batch',b=>esc(b.supBatch||'')+`<span class="sub">${esc(sup(b.supplier)?.name||b.supplier||'')}</span>`],
+  ['Location',b=>esc(b.location||'')+(b.received?`<span class="sub">In ${esc(fd(b.received))}</span>`:'')],
+  ['',b=>b.status==='Quarantine'?btn('QC decision','qc','batches',b._id,''):'','a']
+ ],rows,b=>b.status==='Consumed'?'dim':'');
+}},
+items:{head:()=>bar('Items','items','Search code or name',['All types',...O.type],'<button data-a="new" data-c="items">New item</button>'),body(){
+ const{q,f}=st('items'),ql=q.toLowerCase();
+ const rows=S.items.filter(i=>(!f||f==='All types'||i.type===f)&&match(i,['code','name'],ql)).sort((a,b)=>a.code<b.code?-1:1);
+ return table([
+  ['Code',i=>open('items',i,i.code)],
+  ['Name',i=>esc(i.name)+`<span class="sub">${esc([i.type,i.sterile,i.storage].filter(Boolean).join(' · '))}</span>`],
+  ['Released',i=>{const s=stock(i.code);return fmt(s.rel)+' '+esc(i.uom||'')},'n'],
+  ['Quarantine',i=>fmt(stock(i.code).qua),'n'],
+  ['On order',i=>fmt(onPO(i.code)),'n'],
+  ['Safety stock',i=>{const s=stock(i.code),low=num(i.reorder)>0&&s.rel+s.qua<num(i.reorder);return(num(i.reorder)?fmt(i.reorder):'')+(low?' '+badge('Below','bad'):'')},'n'],
+  ['Best price (USD)',i=>{if(i.type==='Finished product'||i.make==='Made in-house')return'';const q=bestQ(i.code);return q?fmt(q.price)+`<span class="sub">${esc(sup(q.sup)?.name||q.name||'')}</span>`:''},'n'],
+  ['Sources',i=>i.type==='Finished product'?(i.bom?.length?plural(i.bom.length,'material'):'<span class="hot">No recipe</span>'):i.make==='Made in-house'?'Made in-house':(()=>{const n=srcs(i.code).length,qn=(i.quotes||[]).length;return n?plural(n,'approved supplier'):`<span class="hot">No approved supplier</span>${qn?`<span class="sub">${plural(qn,'quote')} on file</span>`:''}`})()]
+ ],rows);
+}},
+suppliers:{head:()=>bar('Suppliers','suppliers','Search code, name or country',['All',...O.sstat],'<button data-a="new" data-c="suppliers">New supplier</button>'),body(){
+ const{q,f}=st('suppliers'),ql=q.toLowerCase(),t=today();
+ const rows=S.suppliers.filter(s=>(!f||f==='All'||s.status===f)&&match(s,['code','name','country'],ql)).sort((a,b)=>a.name<b.name?-1:1);
+ return table([
+  ['Code',s=>open('suppliers',s,s.code)],
+  ['Name',s=>esc(s.name)+`<span class="sub">${esc([s.origin,s.country].filter(Boolean).join(' · '))}</span>`],
+  ['Qualification',sStat],
+  ['Approved for',s=>esc(supItems(s).map(iname).join(', '))],
+  ['Quoted items',s=>{const n=qmap()[s.code]||0;return n?String(n):''},'n'],
+  ['Lead time',s=>s.lead?fmt(s.lead)+' days':'','n'],
+  ['Next audit',s=>esc(fd(s.nextAudit))+(isD(s.nextAudit)?(s.nextAudit<t?' '+badge('Overdue','bad'):diff(t,s.nextAudit)<=30?`<span class="sub hot">Due in ${diff(t,s.nextAudit)} days</span>`:''):'')]
+ ],rows,s=>s.status==='Blocked'?'dim':'');
+}},
+team:{head:()=>`<div class="bar"><h1>Team logins</h1></div>`,body(){
+ if(ROLE!=='admin')return'<p class="empty">Only the ERP admin can manage logins.</p>';
+ const RL=[['admin','Admin: everything'],['planner','Planner'],['buyer','Buyer'],['approver','Approver (manager)'],['warehouse','Warehouse'],['qa','QC / QA'],['viewer','Viewer: read only'],['none','No access']];
+ const ro=v=>RL.map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${esc(l)}</option>`).join('');
+ return`<p class="lede">Add each person with a temporary password and give it to them. They sign in at this same link and can change it from the top bar. Roles decide what each person can change; everyone with a role can read.</p>
+ <form class="drop" id="addu" novalidate><div class="g2"><label class="fld"><span>Name</span><input id="un"></label><label class="fld"><span>Work email</span><input id="ue" type="email"></label><label class="fld"><span>Job role</span><select id="ur">${ro('planner')}</select></label><label class="fld"><span>Temporary password</span><input id="up" value="${esc(tmpPw())}"></label></div><p><button>Add person</button> <span id="uerr" class="err"></span></p></form>
+ <div class="sec"><h2>People</h2></div>${table([['Name',p=>esc(p.name||'')+`<span class="sub">${esc(p.email)}</span>`],['Role',p=>p.id===ME?esc(p.role):`<select data-role="${esc(p.id)}" aria-label="Role">${ro(p.role)}</select>`],['',p=>p.id===ME?'':btn('Reset password','resetpw','team',p.id),'a']],TEAM)}`;
+}},
+data:{head:()=>`<div class="bar"><h1>Import and export</h1></div>`,body(){
+ const sample=Object.values(S).some(a=>a.some(r=>r.sample));
+ return`<p class="lede">Bring your Excel sheets in one sheet at a time. Columns are matched by name and you can fix the matching before anything is saved. Existing records with the same code are updated, never duplicated.</p>
+ <div class="drop" id="imp"><div class="g2"><label class="fld"><span>What is in the sheet?</span><select id="itgt">${Object.entries(IMP).map(([k,v])=>`<option value="${k}" ${k===imp.t?'selected':''}>${esc(v.l)}</option>`).join('')}</select></label><label class="fld"><span>Excel or CSV file</span><input type="file" id="ifile" accept=".xlsx,.xls,.xlsm,.csv"></label></div><div id="imap">${imp.book?bookHtml():imp.rows.length?mapHtml():''}</div></div>
+ <div class="sec"><h2>Export</h2></div><p>One Excel workbook with every module, plus the material requirements. Its columns match the import, so it also works as a template.</p><p><button data-a="export">Export everything to Excel</button></p>
+ ${sample?`<div class="sec"><h2>Sample data</h2></div><p>The records that came with the app are made up. Remove them once your own data is in.</p><p><button class="bad" data-a="clearSample">Remove sample data</button></p>`:''}
+ <p class="small" style="margin-top:28px">If your sheet has no status column, suppliers come in as approved and stock comes in as released.</p>`;
+}}
+};
+
+/* ---------- import / export ---------- */
+const IMP={book:{l:'A whole workbook in Plant ERP format (several sheets)'},quotes:{l:'Supplier quotes (one row per quote)'},items:{l:'Items (materials and products)',c:'items'},suppliers:{l:'Suppliers',c:'suppliers'},batches:{l:'Stock on hand (one row per batch)',c:'batches'},bom:{l:'Recipes (one row per material in a product)'},pos:{l:'Purchase orders (one row per order line)',c:'pos'},prs:{l:'Purchase requests',c:'prs'},plans:{l:'Production plan',c:'plans'}};
+const POX=[{k:'item',l:'Item code',req:1,syn:['material code','item']},{k:'qty',l:'Quantity',t:'num',req:1,syn:['qty','order qty']},{k:'price',l:'Unit price',t:'num',syn:['price','rate']},{k:'recv',l:'Received',t:'num',syn:['received qty','qty received']}];
+const BOMF=[{k:'product',l:'Product code',req:1,syn:['fg code','product']},{k:'item',l:'Material code',req:1,syn:['item code','component','material']},{k:'qty',l:'Qty per batch',t:'num',req:1,syn:['quantity','qty','qty per batch']},{k:'batchSize',l:'Batch size',t:'num'}];
+const QF=[{k:'item',l:'Item code',req:1,syn:['material code']},{k:'sup',l:'Supplier code',syn:['vendor code']},{k:'supName',l:'Supplier name',syn:['supplier','vendor']},{k:'origin',l:'Origin',syn:['local or imported']},{k:'price',l:'Price (USD)',t:'num',req:1,syn:['price','unit price','price usd']},{k:'date',l:'Quote date',syn:['date','price date']},{k:'moq',l:'MOQ'},{k:'inco',l:'Incoterm',syn:['terms','delivery terms']},{k:'freight',l:'Freight to Egypt',syn:['freight']},{k:'counted',l:'Counted',t:'num'},{k:'src',l:'Source',syn:['source document']}];
+const impFields=t=>t==='book'?[]:t==='quotes'?QF:t==='bom'?BOMF:t==='pos'?F.pos.fields.filter(f=>f.t!=='lines'&&!f.ro).map(f=>f.k==='no'?{...f,req:1}:f).concat(POX):F[IMP[t].c].fields.filter(f=>f.t!=='lines'&&f.t!=='quotes'&&!f.ro);
+let imp={t:'book',heads:[],rows:[],map:{},busy:false};
+const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function guess(f,heads){const c=[f.l,f.k,...(f.syn||[])].map(norm);let i=heads.findIndex(h=>c.includes(norm(h)));if(i<0)i=heads.findIndex(h=>{const n=norm(h);return n&&c.some(x=>x.length>3&&(n.includes(x)||x.includes(n)))});return i}
+function mapHtml(){
+ const fs=impFields(imp.t);
+ const prev=imp.rows.slice(0,5);
+ return`<p><b>${plural(imp.rows.length,'row')}</b> found${imp.sheet?' in sheet '+esc(imp.sheet):''}. Check which column feeds each field.</p><div class="g2">${fs.map(f=>`<label class="fld"><span>${esc(f.l)}${f.req?' *':''}</span><select data-m="${f.k}"><option value="">Not in sheet</option>${imp.heads.map((h,i)=>`<option value="${i}" ${imp.map[f.k]===i?'selected':''}>${esc(h||'Column '+(i+1))}</option>`).join('')}</select></label>`).join('')}</div>
+ <h3>First rows as they will be saved</h3><div class="tw"><table><thead><tr>${fs.filter(f=>imp.map[f.k]>=0).map(f=>`<th>${esc(f.l)}</th>`).join('')}</tr></thead><tbody>${prev.map(r=>`<tr>${fs.filter(f=>imp.map[f.k]>=0).map(f=>`<td>${esc(cv(f,r[imp.map[f.k]]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <p id="iprog" class="mute" aria-live="polite"></p><p><button data-a="runImport" ${imp.busy?'disabled':''}>Import ${plural(imp.rows.length,'row')}</button> <button class="ghost" data-a="cancelImport">Start over</button></p>`;
+}
+function toDate(v){
+ if(v===''||v==null)return'';
+ if(v instanceof Date)return isNaN(v)?'':ymd(new Date(v.getTime()+432e5));
+ if(typeof v==='number'){const d=new Date(Math.round((v-25569)*864e5));return ymd(new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()))}
+ const s=String(v).trim();let m;
+ if(m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))return m[1]+'-'+pad(m[2])+'-'+pad(m[3]);
+ if(m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/)){let y=+m[3];if(y<100)y+=2000;return y+'-'+pad(m[2])+'-'+pad(m[1])}
+ if(m=s.match(/^(\d{1,2})[\/.\-](\d{4})$/))return ymd(new Date(+m[2],+m[1],0));
+ const d=new Date(s);return isNaN(d)?'':ymd(d);
+}
+function cv(f,v){
+ if(f.t==='date')return toDate(v);
+ if(v instanceof Date)return ymd(v);
+ if(f.t==='num')return v===''||v==null?'':num(v);
+ const s=String(v??'').trim();
+ if(f.t==='sel')return f.o.find(o=>o.toLowerCase()===s.toLowerCase())||f.o.find(o=>s&&o.toLowerCase().startsWith(s.toLowerCase()))||s;
+ return s;
+}
+async function loadX(){if(window.XLSX)return;await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=res;s.onerror=()=>rej(new Error('The Excel reader could not load. Check your connection and try again.'));document.head.appendChild(s)})}
+async function readFile(file){
+ $('#imap').innerHTML='<p class="mute">Reading the file…</p>';
+ try{await loadX();const wb=XLSX.read(await file.arrayBuffer(),{cellDates:true});
+  const grid=n=>{const a=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true,blankrows:false});return{heads:(a[0]||[]).map(h=>String(h).trim()),rows:a.slice(1).filter(r=>r.some(x=>String(x).trim()!==''))}};
+  if(imp.t==='book'){const book=[],skipped=[];for(const n of wb.SheetNames){const t=BOOK[n.trim()];if(!t){skipped.push(n);continue}const g=grid(n);if(g.rows.length)book.push({n,t,...g})}
+   if(!book.length)throw new Error('No sheet is named like the Plant ERP export (Items, Recipes, Suppliers, Quotes, Production plan…).');
+   imp={...imp,book,skipped,file:file.name};$('#imap').innerHTML=bookHtml();return}
+  let best=null;
+  for(const n of wb.SheetNames){const a=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true,blankrows:false});if(!a.length)continue;
+   let hi=0,hc=-1;a.slice(0,15).forEach((r,i)=>{const c=r.filter(x=>typeof x==='string'&&x.trim()).length;if(c>hc){hc=c;hi=i}});
+   const heads=a[hi].map(h=>String(h).trim()),rows=a.slice(hi+1).filter(r=>r.some(x=>String(x).trim()!==''));
+   const score=impFields(imp.t).filter(f=>guess(f,heads)>=0).length;
+   if(!best||score>best.score)best={n,heads,rows,score}}
+  if(!best)throw new Error('No rows found in this file.');
+  imp={...imp,heads:best.heads,rows:best.rows,sheet:best.n,map:{}};
+  for(const f of impFields(imp.t))imp.map[f.k]=guess(f,best.heads);
+  $('#imap').innerHTML=mapHtml();
+ }catch(e){$('#imap').innerHTML=`<p class="err">${esc(e.message||e)}</p>`}
+}
+function recsFor(t,heads,rows,map){const fs=impFields(t);return rows.map(r=>{const o={};for(const f of fs)if(map[f.k]>=0)o[f.k]=cv(f,r[map[f.k]]);return o})}
+async function pool(tasks,n,tick){let i=0;await Promise.all(Array.from({length:Math.min(n,tasks.length)},async()=>{while(i<tasks.length){const k=i++;await tasks[k]();tick()}}))}
+const qObj=o=>({sup:o.sup||'',name:o.supName||'',origin:o.origin||'',price:num(o.price),date:o.date||'',moq:o.moq||'',inco:o.inco||'',freight:o.freight||'',counted:o.counted===''||o.counted==null?1:num(o.counted)?1:0,src:o.src||''});
+/* builds write tasks for one target; itemsAcc collects item docs so recipes and quotes merge into one write */
+function plan(t,recs,itemsAcc,stat){
+ const tasks=[],skip=()=>stat.skip++;
+ const itemDoc=code=>{const id=sid(code);return itemsAcc[id]??={...(S.items.find(x=>x._id===id)||{code,name:code}),sample:undefined}};
+ if(t==='bom'){const g={};for(const o of recs){if(!o.product||!o.item||o.qty===''){skip();continue}(g[o.product]??={lines:[],bs:o.batchSize}).lines.push({item:o.item,qty:o.qty})}
+  for(const[pc,v]of Object.entries(g)){const d=itemDoc(pc);d.bom=v.lines;if(!d.type)d.type='Finished product';if(v.bs)d.batchSize=v.bs}return tasks}
+ if(t==='quotes'){const g={};for(const o of recs){if(!o.item||o.price===''){skip();continue}(g[o.item]??=[]).push(qObj(o))}
+  for(const[ic,l]of Object.entries(g)){itemDoc(ic).quotes=l}return tasks}
+ if(t==='items'){for(const o of recs){if(!o.code||!o.name){skip();continue}const d=itemDoc(o.code);Object.assign(d,strip(o))}return tasks}
+ if(t==='pos'){const g={};for(const o of recs){if(!o.no||!o.item||o.qty===''){skip();continue}const p=g[o.no]??={...o,lines:[]};p.lines.push({item:o.item,qty:o.qty,...(o.price!==''&&o.price!=null?{price:o.price}:{}),...(o.recv?{recv:o.recv}:{})})}
+  for(const k of Object.keys(g)){const{item:_i,qty:_q,price:_p,recv:_r,...h}=g[k];const id=sid(k),old=S.pos.find(x=>x._id===id);const d={...DEF.pos,...(old||{}),...strip(h),lines:h.lines,sample:undefined};if(!h.status&&!old)d.status='Approved';tasks.push(()=>put('pos',id,d,old?'Updated by import':'Imported'))}return tasks}
+ const c=IMP[t].c,sc=F[c],fs=impFields(t),seen=new Set();let n=0;
+ const base=S[c].reduce((m,r)=>{const v=String(r[sc.key]||'');return sc.pre&&v.startsWith(sc.pre)?Math.max(m,parseInt(v.slice(sc.pre.length),10)||0):m},0);
+ for(const o of recs){
+  if(fs.some(f=>f.req&&!f.auto&&(o[f.k]===''||o[f.k]==null))){skip();continue}
+  if(!o[sc.key])o[sc.key]=sc.pre+String(base+(++n)).padStart(4,'0');
+  const id=sid(o[sc.key]);if(seen.has(id)){skip();continue}seen.add(id);
+  const old=S[c].find(x=>x._id===id),d={...(old?{}:DEF[c]||{}),...(old||{}),...strip(o),sample:undefined};
+  if(!old&&!o.status){if(c==='suppliers')d.status='Approved';if(c==='batches')d.status='Released'}
+  tasks.push(()=>put(c,id,d,old?'Updated by import':'Imported'));
+ }
+ return tasks;
+}
+async function execute(jobs,itemsAcc,stat){
+ const itemTasks=Object.entries(itemsAcc).map(([id,d])=>()=>{if(!d.type)d.type='Excipient';return put('items',id,d,S.items.some(x=>x._id===id)?'Updated by import':'Imported')});
+ const all=[...itemTasks,...jobs];const pr=$('#iprog');let done=0;
+ const say=()=>{if(pr)pr.textContent=`Saved ${done} of ${all.length} records${stat.skip?`, skipped ${stat.skip} rows with missing required values`:''}…`};say();
+ await pool(all,4,()=>{done++;if(done%5===0||done===all.length)say()});
+ return all.length;
+}
+async function runImport(){
+ const fs=impFields(imp.t),miss=fs.filter(f=>f.req&&!(imp.map[f.k]>=0)&&!f.auto);
+ if(miss.length)return toast('Match a column for: '+miss.map(f=>f.l).join(', '));
+ imp.busy=true;const pr=$('#iprog'),bt=$('[data-a=runImport]');bt.disabled=true;
+ const stat={skip:0},acc={};
+ try{const jobs=plan(imp.t,recsFor(imp.t,imp.heads,imp.rows,imp.map),acc,stat);const n=await execute(jobs,acc,stat);
+  pr.textContent=`Done. Saved ${n}${stat.skip?`, skipped ${stat.skip} rows with missing required values`:''}.`;toast('Import finished');imp={t:imp.t,heads:[],rows:[],map:{},busy:false};
+ }catch(e){pr.textContent='Stopped: '+errText(e)+' Import the same file again to finish; saved records are updated, not duplicated.';imp.busy=false;bt.disabled=false}
+}
+const BOOK={'Items':'items','Recipes':'bom','Suppliers':'suppliers','Quotes':'quotes','Purchase requests':'prs','Purchase orders':'pos','Batches':'batches','Stock':'batches','Production plan':'plans'};
+function bookHtml(){return`<p>Sheets found in <b>${esc(imp.file||'the file')}</b>:</p><ul>${imp.book.map(b=>`<li>${esc(b.n)}: ${plural(b.rows.length,'row')} as ${esc(IMP[b.t].l.toLowerCase())}</li>`).join('')}</ul>${imp.skipped.length?`<p class="small">Not used: ${esc(imp.skipped.join(', '))}</p>`:''}${S.items.some(i=>i.sample)?'<label class="small"><input type="checkbox" id="bclear" checked style="width:auto;min-height:0"> Remove the sample data first</label>':''}<p id="iprog" class="mute" aria-live="polite"></p><p><button data-a="runBook" ${imp.busy?'disabled':''}>Import everything</button> <button class="ghost" data-a="cancelImport">Start over</button></p>`}
+async function runBook(){
+ imp.busy=true;const bt=$('[data-a=runBook]');bt.disabled=true;const pr=$('#iprog');const stat={skip:0},acc={};
+ try{
+  if($('#bclear')?.checked){pr.textContent='Removing sample data…';await clearSample()}
+  const order=['items','bom','quotes','suppliers','plans','prs','pos','batches'];let jobs=[];
+  for(const t of order)for(const b of imp.book.filter(x=>x.t===t)){const map={};for(const f of impFields(t))map[f.k]=guess(f,b.heads);jobs=jobs.concat(plan(t,recsFor(t,b.heads,b.rows,map),acc,stat))}
+  const n=await execute(jobs,acc,stat);
+  pr.textContent=`Done. Saved ${n} records${stat.skip?`, skipped ${stat.skip} rows with missing required values`:''}.`;toast('Workbook imported');imp={t:imp.t,heads:[],rows:[],map:{},busy:false};
+ }catch(e){pr.textContent='Stopped: '+errText(e)+' Import the same file again to finish; saved records are updated, not duplicated.';imp.busy=false;bt.disabled=false}
+}
+const strip=o=>{const r={};for(const[k,v]of Object.entries(o))if(v!==''&&v!=null)r[k]=v;return r};
+async function exportAll(){
+ if(!dl)return toast('Saving files is not available in this view. Open the page on claude.ai.');
+ try{await loadX()}catch(e){return toast(e.message)}
+ const wb=XLSX.utils.book_new();
+ const add=(n,rows)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows.length?rows:[{}]),n);
+ const plain=c=>S[c].map(r=>{const o={};for(const f of F[c].fields)if(f.t!=='lines'&&f.t!=='quotes')o[f.l]=r[f.k]??'';o['Last change']=(r.log?.at(-1)?.at||'').slice(0,10);return o});
+ add('Items',plain('items'));
+ add('Recipes',S.items.flatMap(i=>(i.bom||[]).map(l=>({'Product code':i.code,'Product':i.name,'Material code':l.item,'Material':iname(l.item),'Qty per batch':l.qty,'Batch size':i.batchSize??''}))));
+ add('Suppliers',plain('suppliers'));
+ add('Purchase requests',plain('prs'));
+ add('Purchase orders',S.pos.flatMap(p=>(p.lines||[]).map(l=>({'PO number':p.no,'Supplier':p.supplier,'Supplier name':sup(p.supplier)?.name||'','Order date':p.orderDate||'','Expected arrival':p.eta||'','Currency':p.currency||'','Incoterm':p.incoterm||'','Status':p.status||'','Item code':l.item,'Item':iname(l.item),'Quantity':l.qty,'Unit price':l.price??'','Received':l.recv||0}))));
+ add('Quotes',S.items.flatMap(i=>(i.quotes||[]).map(q=>({'Item code':i.code,'Item':i.name,'Supplier code':q.sup,'Supplier name':sup(q.sup)?.name||q.name||'','Origin':q.origin,'Price (USD)':q.price,'Quote date':q.date,'MOQ':q.moq,'Incoterm':q.inco,'Freight to Egypt':q.freight,'Counted':q.counted,'Source':q.src}))));
+ add('Batches',plain('batches'));
+ add('Production plan',plain('plans'));
+ add('Material requirements',mrp().map(r=>({'Material code':r.code,'Material':iname(r.code),'Unit':uom(r.code),'For':r.fo,'Needed':r.gross,'Safety stock':r.safe,'Released':r.rel,'Quarantine':r.qua,'On order':r.po,'Requested':r.pr,'Short':Math.max(0,r.short),'Order by':r.short>0?r.orderBy:''})));
+ const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+ try{await dl.save({filename:'plant-erp-'+today()+'.xlsx',data:new Blob([buf])});toast('Workbook saved')}catch(e){if(e?.code!=='declined')toast('Could not save the file: '+(e?.message||e?.code))}
+}
+async function clearSample(){
+ let n=0;for(const c of Object.keys(S))for(const r of [...S[c]])if(r.sample){await retry(()=>db.collection(c).doc(r._id).delete());n++}
+ toast(plural(n,'sample record')+' removed');
+}
+
+/* ---------- events ---------- */
+async function act(a,c,id){
+ if(a==='export')return exportAll();
+ if(!db)return toast('Not connected to the database.');
+ const r=id&&S[c]?S[c].find(x=>x._id===id):null;
+ switch(a){
+  case'new':return openEdit(c,null);
+  case'edit':return r&&openEdit(c,id);
+  case'hist':return showHist(c,id);
+  case'del':return confirmDo('Delete '+(r?.[F[c].key]||'')+'?','This removes the record for everyone. Its history goes with it.','Delete',async()=>{await retry(()=>db.collection(c).doc(id).delete());toast('Deleted')});
+  case'prSubmit':return setStatus(c,r,'Submitted');
+  case'prApprove':return setStatus(c,r,'Approved');
+  case'prReject':return setStatus(c,r,'Rejected');
+  case'toPO':return prToPO(r);
+  case'poApprove':return poApprove(r);
+  case'poSent':return setStatus(c,r,'Sent');
+  case'poCancel':return confirmDo('Cancel '+r.no+'?','The order stays on record as cancelled.','Cancel order',()=>put('pos',r._id,{...r,status:'Cancelled'},'Cancelled'));
+  case'receive':return receive(r);
+  case'qc':return qc(r);
+  case'firm':return setStatus(c,r,'Firm');
+  case'issue':return issue(r);
+  case'done':return setStatus(c,r,'Done');
+  case'raise':return raisePR(id);
+  case'runImport':return runImport();
+  case'runBook':return runBook();
+  case'cancelImport':imp={t:imp.t,heads:[],rows:[],map:{},busy:false};return draw();
+  case'clearSample':return confirmDo('Remove sample data?','Every record that came with the app as an example is deleted. Your own records stay.','Remove',clearSample);
+ }
+}
+document.addEventListener('click',e=>{
+ const ad=e.target.closest('[data-add]');if(ad&&dctx){const f=dctx.f.fields.find(x=>x.k===ad.dataset.add);ad.previousElementSibling.insertAdjacentHTML('beforeend',lineRow(f));ad.previousElementSibling.lastElementChild.querySelector('select,input')?.focus();return}
+ const rm=e.target.closest('[data-rm]');if(rm){rm.closest('.lrow').remove();return}
+ const b=e.target.closest('[data-a]');if(b){e.preventDefault();act(b.dataset.a,b.dataset.c,b.dataset.id).catch?.(err=>toast(errText(err)))}
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){st(cur).q=e.target.value;draw()}});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='hz'){st('planning').h=t.value;draw();return}
+ if(t.id==='flt'){st(cur).f=t.value;draw()}
+ else if(t.id==='f_type')toggleFg();
+ else if(t.id==='itgt'){imp={t:t.value,heads:[],rows:[],map:{},busy:false};draw()}
+ else if(t.id==='ifile'&&t.files[0])readFile(t.files[0]);
+ else if(t.dataset.m!=null){imp.map[t.dataset.m]=t.value===''?-1:+t.value;$('#imap').innerHTML=mapHtml()}
+});
+
+/* ---------- routing and render ---------- */
+let cur='overview',raf=0;
+function draw(){
+ if(!ready){$('#vbody').innerHTML='<p class="mute">Loading your plant data…</p>';return}
+ if(cur==='data'&&(imp.busy||$('#ifile')?.files?.length&&(imp.rows.length||imp.book)))return;
+ $('#vbody').innerHTML=V[cur].body();
+}
+const schedule=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
+function route(){const h=location.hash.slice(1);cur=V[h]?h:'overview';for(const a of $$('#nav a'))a.classList.toggle('on',a.getAttribute('href')==='#'+cur);$('#vhead').innerHTML=V[cur].head?V[cur].head():'';if(cur!=='data'&&!imp.busy)imp={t:imp.t,heads:[],rows:[],map:{},busy:false};$('#vbody').innerHTML='';draw()}
+addEventListener('hashchange',route);
+route();
+
+let SB=null,ROLE='',ME='',TEAM=[];
+const tmpPw=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';const a=new Uint32Array(12);crypto.getRandomValues(a);return[...a].map(x=>c[x%c.length]).join('')};
+const sbErr=e=>e?.code==='42501'?{code:'denied',message:/row-level security/i.test(e.message)?'Your role is not allowed to change this.':e.message}:{code:'unavailable',message:e?.message||String(e)};
+function makeDb(sb){const subs={};return{collection:c=>({
+ onSnapshot(next,err){const m=new Map(),emit=()=>next({docs:[...m.entries()].map(([id,d])=>({id,exists:true,data:()=>d,metadata:{fromCache:false}})),metadata:{fromCache:false}});subs[c]={m,emit};
+  (async()=>{for(let from=0;;from+=1000){const{data,error}=await sb.from(c).select('id,data').order('id').range(from,from+999);if(error){err&&err(sbErr(error));return}for(const r of data)m.set(r.id,r.data);if(data.length<1000)break}emit()})();
+  sb.channel('rt-'+c).on('postgres_changes',{event:'*',schema:'public',table:c},p=>{if(p.eventType==='DELETE')m.delete(p.old.id);else m.set(p.new.id,p.new.data);schedEmit(c)}).subscribe();
+  return()=>{}},
+ doc:id=>({async set(d){const{error}=await sb.from(c).upsert({id,data:d});if(error)throw sbErr(error);const s=subs[c];if(s){s.m.set(id,d);schedEmit(c)}},async delete(){const{error}=await sb.from(c).delete().eq('id',id);if(error)throw sbErr(error);const s=subs[c];if(s){s.m.delete(id);schedEmit(c)}}})})};
+ function schedEmit(c){const s=subs[c];if(!s||s.t)return;s.t=setTimeout(()=>{s.t=0;s.emit()},250)}}
+async function loadTeam(){const{data}=await SB.from('profiles').select('id,name,email,role').order('name');TEAM=(data||[]).map(p=>({...p,_id:p.id}));if(cur==='team')draw()}
+async function adminCall(body){const{data,error}=await SB.functions.invoke('admin-users',{body});if(error){let m=error.message;try{m=(await error.context.json()).error||m}catch{}throw new Error(m)}return data}
+document.addEventListener('submit',async e=>{if(e.target.id!=='addu')return;e.preventDefault();const g=id=>$('#'+id).value.trim();$('#uerr').textContent='';
+ try{await adminCall({action:'create',name:g('un'),email:g('ue'),role:g('ur'),password:g('up')});toast('Added '+g('ue')+'. Give them the temporary password.');await loadTeam()}catch(err){$('#uerr').textContent=err.message}});
+document.addEventListener('change',async e=>{const id=e.target.dataset?.role;if(!id)return;const{error}=await SB.from('profiles').update({role:e.target.value}).eq('id',id);if(error)toast(sbErr(error).message);else{toast('Role updated');loadTeam()}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a=resetpw]');if(!b)return;e.stopImmediatePropagation();const p=TEAM.find(x=>x.id===b.dataset.id);const pw=tmpPw();
+ dlg('Reset password for '+(p?.name||p?.email||''),`<p>The new temporary password will be:</p><p><b style="font-size:20px">${esc(pw)}</b></p><p class="small">Give it to them; they can change it after signing in.</p>`,async()=>{await adminCall({action:'password',id:b.dataset.id,password:pw});toast('Password reset')},'Reset password')},true);
+$('#lform').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textContent='';$('#lbtn').disabled=true;const{error}=await SB.auth.signInWithPassword({email:$('#lemail').value.trim(),password:$('#lpass').value});$('#lbtn').disabled=false;if(error)$('#lerr').textContent='Email or password is not right.';});
+$('#signout').onclick=()=>SB.auth.signOut();
+$('#chpw').onclick=()=>{$('#pw').hidden=false;$('#perr').textContent='';$('#pnew').focus()};
+$('#pcancel').onclick=()=>{$('#pw').hidden=true};
+$('#pform').addEventListener('submit',async e=>{e.preventDefault();const a=$('#pnew').value,b2=$('#pnew2').value;if(a.length<10)return $('#perr').textContent='Use at least 10 characters.';if(a!==b2)return $('#perr').textContent='The two passwords differ.';const{error}=await SB.auth.updateUser({password:a});if(error)return $('#perr').textContent=error.message;$('#pw').hidden=true;$('#pnew').value=$('#pnew2').value='';toast('Password changed')});
+let started=false;
+async function start(session){
+ if(!session){$('#login').hidden=false;$('#signout').hidden=$('#chpw').hidden=true;$('#who').textContent='';ready=true;$('#vbody').innerHTML='';return}
+ $('#login').hidden=true;ME=session.user.id;me=ME;
+ const{data:p}=await SB.from('profiles').select('name,email,role').eq('id',ME).single();ROLE=p?.role||'none';
+ $('#who').textContent=(p?.name||session.user.email)+' · '+ROLE;$('#signout').hidden=$('#chpw').hidden=false;$('#teamnav').hidden=ROLE!=='admin';
+ if(ROLE==='none'){ready=true;$('#vhead').innerHTML='';$('#vbody').innerHTML='<p class="empty">Your login works, but the ERP admin has not given you a role yet.</p>';return}
+ if(started)return;started=true;
+ db=makeDb(SB);U={id:async()=>ME,profiles:async ids=>{const{data}=await SB.from('profiles').select('id,name,email').in('id',ids);return Object.fromEntries((data||[]).map(x=>[x.id,{name:x.name||x.email}]))}};
+ dl={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return{status:'saved'}}};
+ if(ROLE==='admin')loadTeam();
+ const timer=setTimeout(()=>{ready=true;note('Your data cannot be reached yet. Check the internet connection.');draw()},10000);
+ for(const c of Object.keys(S))db.collection(c).onSnapshot(sn=>{S[c]=sn.docs.map(d=>({...d.data(),_id:d.id}));got[c]=1;if(!ready&&Object.keys(S).every(k=>got[k])){ready=true;clearTimeout(timer);note('')}schedule()},e=>{clearTimeout(timer);ready=true;note('Could not load data: '+errText(e));schedule()});
+}
+(async()=>{
+ const cfg=window.ERP_CONFIG||{};
+ if(!window.supabase||!cfg.url||cfg.url.startsWith('__')){ready=true;note('This copy of Plant ERP is not connected to its database yet.');draw();return}
+ SB=supabase.createClient(cfg.url,cfg.key);
+ const{data:{session}}=await SB.auth.getSession();start(session);
+ SB.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_IN'&&!started)start(ses);if(ev==='SIGNED_OUT')location.reload()});
+})();
+}
+</script>
+</body>
+</html>
